@@ -10,7 +10,7 @@ back to the board, and a human still owns the merge.
 | **Owner** | @dcabrejas |
 | **Status** | Working |
 | **Last validated** | 2026-09-24 |
-| **Live demo** | https://mars-ticket-to-pr-console-6ms2v.ondigitalocean.app |
+| **Live demo** | Offline |
 | **Recording** | [mars-ticket-to-pr-demo.mp4](https://demo-recordings.tor1.cdn.digitaloceanspaces.com/mars-ticket-to-pr-demo.mp4) |
 | **Products shown** | Managed Agents (MARS), Gradient serverless inference, App Platform |
 
@@ -76,7 +76,7 @@ the team, and a GitHub token with write access to the target repo.
 ```bash
 # 1. credentials
 mkdir -p ~/.secrets && chmod 700 ~/.secrets
-printf '%s' '<DO PAT, full access>'  > ~/.secrets/do-inference.key
+printf '%s' '<model access key>'     > ~/.secrets/do-inference.key
 printf '%s' '<GitHub PAT>'           > ~/.secrets/taskflow-pat
 openssl rand -hex 24                 > ~/.secrets/console-callback
 chmod 600 ~/.secrets/*
@@ -94,6 +94,14 @@ TARGET_REPO=<owner>/mars-ticket-to-pr-taskflow \
 webhook to add to the target repository (**Pull requests** only, content type
 `application/json` — anything else and the reviewer silently reviews nothing).
 
+**Set `CONSOLE_USERNAME` and `CONSOLE_PASSWORD` before you open the app.** Every
+page and API route asks for them, and until both are set the app serves nothing
+at all. The run feed shows the agents' commands and their output, and the agent
+sandboxes hold real credentials (your GitHub token among them), so the console
+must never be reachable without signing in. Use a long random password, for
+example `openssl rand -base64 24`. Only `/api/health` is public, and it returns
+nothing but `{"ok":true}`.
+
 Then verify:
 
 ```bash
@@ -109,7 +117,8 @@ Open the console, select **TF-101**, and press **Dispatch AI agent**. The fixer
 takes 85–130s, the reviewer follows and takes 2–3 minutes.
 
 Run `./scripts/reset-demo.sh` before every showing. It closes the agent's pull
-requests, deletes its branches and clears the board.
+requests, deletes its branches and clears the board (set `CONSOLE_URL`,
+`CONSOLE_USERNAME` and `CONSOLE_PASSWORD` for the board part).
 
 `TF-101`, `TF-102` and `TF-104` are the rehearsed tickets. `TF-103` asks the
 agent to design a feature and write its own tests, and `TF-105` deliberately
@@ -144,9 +153,10 @@ Everything else: [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md).
 
 | Variable | Purpose |
 |---|---|
+| `CONSOLE_USERNAME` / `CONSOLE_PASSWORD` | sign-in for every page and API route; required, the app serves nothing without them |
 | `DO_API_TOKEN` | reads sessions, events and trigger executions |
-| `GITHUB_TOKEN` | reads PR and review state; also used by reset to close PRs |
-| `AGENT_CALLBACK_TOKEN` | shared secret for `/api/agent/callback` |
+| `GITHUB_TOKEN` | reads PR and review state; also used by reset to close PRs and delete branches, so it needs write access |
+| `AGENT_CALLBACK_TOKEN` | bearer token the agents present for `/api/agent/callback` and `GET /api/tickets/<key>` |
 | `MARS_FIXER_TRIGGER_ID` / `_SECRET` | dispatch target and its signing secret |
 | `MARS_REVIEWER_TRIGGER_ID` | polled to discover review runs |
 | `TARGET_REPO` | the repository the agents work on |

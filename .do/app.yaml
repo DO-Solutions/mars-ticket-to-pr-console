@@ -35,13 +35,26 @@ services:
         scope: RUN_AND_BUILD_TIME
         value: DO-Solutions/mars-ticket-to-pr-taskflow
 
+      # Sign-in for the console. Every page and API route asks for these, and
+      # with either unset the app serves nothing. Use a long random password.
+      - key: CONSOLE_USERNAME
+        scope: RUN_TIME
+        type: SECRET
+        value: REPLACE_ME
+      - key: CONSOLE_PASSWORD
+        scope: RUN_TIME
+        type: SECRET
+        value: REPLACE_ME
+
       # A DO personal access token — reads sessions, events and trigger executions.
       - key: DO_API_TOKEN
         scope: RUN_TIME
         type: SECRET
         value: REPLACE_ME
 
-      # Read-only fine-grained PAT, used to render PR and review state.
+      # Fine-grained PAT for the taskflow repo. Renders PR and review state, and
+      # the reset button uses it to close PRs and delete branches, so it needs
+      # Contents and Pull requests: read and write.
       - key: GITHUB_TOKEN
         scope: RUN_TIME
         type: SECRET
@@ -69,6 +82,6 @@ services:
         value: REPLACE_ME
 
     health_check:
-      http_path: /api/tickets
+      http_path: /api/health
       initial_delay_seconds: 20
       period_seconds: 15

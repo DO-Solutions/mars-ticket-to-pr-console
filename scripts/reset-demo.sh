@@ -78,11 +78,13 @@ curl -sS "https://raw.githubusercontent.com/$REPO/main/tests/tasks.test.js" \
   | grep -c 'it.skip(' \
   | xargs -I{} echo "    {} skipped tests on main (expected: 4)" || echo "    (could not read)"
 
-if [ -n "$CONSOLE_URL" ]; then
+if [ -n "$CONSOLE_URL" ] && [ -n "${CONSOLE_USERNAME:-}" ] && [ -n "${CONSOLE_PASSWORD:-}" ]; then
   echo "==> resetting the console board"
-  curl -sS -X POST "$CONSOLE_URL/api/demo/reset" >/dev/null && echo "    board reset"
+  # The console requires sign-in; -f makes a 401 fail rather than look fine.
+  curl -sSf -u "$CONSOLE_USERNAME:$CONSOLE_PASSWORD" -X POST "$CONSOLE_URL/api/demo/reset" >/dev/null \
+    && echo "    board reset" || echo "    could not reset the board (check CONSOLE_USERNAME / CONSOLE_PASSWORD)"
 else
-  echo "==> set CONSOLE_URL to also reset the board"
+  echo "==> set CONSOLE_URL, CONSOLE_USERNAME and CONSOLE_PASSWORD to also reset the board"
 fi
 
 echo "==> resetting the warm fixer workspace"

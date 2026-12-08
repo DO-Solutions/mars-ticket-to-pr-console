@@ -12,7 +12,8 @@ export const dynamic = 'force-dynamic';
  * without ever checking whether it solves what was actually reported. Tickets
  * frequently ask for more than their title suggests.
  *
- * Unauthenticated, like the board itself: the demo data is seeded fixtures.
+ * Signed in like every other route (see middleware.ts). The agent presents
+ * its CONSOLE_TOKEN as a bearer token; a person uses the console sign-in.
  */
 export async function GET(_req: Request, { params }: { params: Promise<{ key: string }> }) {
   const { key } = await params;

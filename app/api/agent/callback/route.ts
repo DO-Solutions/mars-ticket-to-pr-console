@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { addComment, getTicket, moveTicket, updateRun, listRuns } from '@/lib/store';
 import { prNumberFromUrl } from '@/lib/github';
+import { safeEqual } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,7 +17,7 @@ type Payload = {
 export async function POST(req: Request) {
   const expected = process.env.AGENT_CALLBACK_TOKEN;
   const provided = req.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
-  if (!expected || provided !== expected) {
+  if (!expected || expected === 'REPLACE_ME' || !provided || !safeEqual(provided, expected)) {
     return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   }
 

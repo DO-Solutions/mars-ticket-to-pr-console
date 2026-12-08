@@ -93,7 +93,8 @@ skills:
 
       Fetch that ticket before you look at any code:
 
-          curl -s "$CONSOLE_URL/api/tickets/<TICKET KEY>"
+          curl -s -H "Authorization: Bearer $CONSOLE_TOKEN" \
+            "$CONSOLE_URL/api/tickets/<TICKET KEY>"
 
       A 404 means you read the key wrong: check the title again rather than
       trying other keys.

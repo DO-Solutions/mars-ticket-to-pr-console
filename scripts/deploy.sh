@@ -38,10 +38,10 @@ echo "==> live at $URL"
 # A deployment can report ACTIVE before the service answers, so check the app
 # rather than trusting the phase.
 for i in $(seq 1 10); do
-  code="$(curl -s -o /dev/null -w '%{http_code}' "$URL/api/tickets" || true)"
-  if [ "$code" = "200" ]; then echo "==> /api/tickets OK"; exit 0; fi
+  code="$(curl -s -o /dev/null -w '%{http_code}' "$URL/api/health" || true)"
+  if [ "$code" = "200" ]; then echo "==> /api/health OK"; exit 0; fi
   sleep 5
 done
-echo "WARNING: $URL/api/tickets did not return 200 — check:" >&2
+echo "WARNING: $URL/api/health did not return 200 — check:" >&2
 echo "  doctl apps logs $APP_ID console --type run --tail 50" >&2
 exit 1

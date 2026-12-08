@@ -89,9 +89,11 @@ cat <<OUT
 ============================================================
 Set these on the console app (App Platform > Settings > env):
 
+  CONSOLE_USERNAME=<a username for signing in to the console>
+  CONSOLE_PASSWORD=<a long random password, e.g. openssl rand -base64 24>
   DO_API_TOKEN=<a DO token scoped to agent_harness_session>
   TARGET_REPO=$TARGET_REPO
-  GITHUB_TOKEN=<PAT for the taskflow repo; read is enough for the console>
+  GITHUB_TOKEN=<PAT for the taskflow repo; contents + pull requests read/write, for reset>
   AGENT_CALLBACK_TOKEN=$(cat "$CALLBACK_TOKEN")
   MARS_FIXER_TRIGGER_ID=$FIXER_TRIGGER_ID
   MARS_FIXER_TRIGGER_SECRET=$FIXER_SECRET
